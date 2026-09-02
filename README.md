@@ -1,93 +1,110 @@
-# masters_dissertation
+# Sleep apnea detection using EEG and respiratory signals: A multimodal signal fusion multiscale transformer model
+
+MSc thesis project — detecting sleep-disordered-breathing events and estimating apnea severity
+from **EEG + respiratory signals** on the UCD Sleep Apnea Database.
+
+The work replicates the multimodal multiscale Transformer of Zhang et al. (2025) and asks a
+substitution question: can EEG replace ECG as the physiological input to that architecture?
+
+## Dataset
+
+**UCDDB** — St. Vincent's University Hospital / University College Dublin Sleep Apnea Database
+(PhysioNet), 25 full-night PSG recordings.
+
+| Signal | Channel(s) | Native rate |
+|---|---|---|
+| EEG | `C3A2`, `C4A1` | 128 Hz |
+| SpO₂ | `SpO2` | 8 Hz |
+| Airflow | `Flow` | 8 Hz |
+| Respiratory effort | `ribcage`, `abdo` | 8 Hz |
+| Sleep stage | `ucddb0XX_stage.txt` | per 30 s epoch |
+| Event labels | `ucddb0XX_respevt.txt` | onset + duration |
+
+**Labels.** A segment is positive if an apnea/hypopnea overlaps it. Only AASM AHI-defining classes
+are used (`APNEA-O/-C/-M`, `HYP-O/-C/-M`); periodic breathing (`PB`, n=91) and `POSSIBLE` (n=19)
+are excluded as non-AHI-defining / low-confidence — 3.2 % of annotations.
+
+## Experiments
+
+| # | Tag | Signals | Cohort | Evaluation |
+|---|---|---|---|---|
+| **Ex1** | `*_rep` | EEG + SpO₂ | 21 | 4:1 leave-out × 5 random repeats (paper's protocol) |
+| **Ex2** | `*_exp21hr` | + high-resolution respiratory branch | 21 | 4:1 leave-out, 5 disjoint blocks |
+| **Ex3** | `*_win30` | 30 s window / 50 % overlap / ≥10 s label | 21 | 4:1 leave-out |
+| **Ex4** | `*_eff41` | + effort | 21 | 4:1 leave-out |
+
+Every experiment runs in two EEG modes: `filtered` (broadband, 2 ch) and `subband`
+(δ/θ/α/β/γ × 2 ch = 10 ch).
 
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Repository layout
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.uwe.ac.uk/z2-prapti/masters_dissertation.git
-git branch -M main
-git push -uf origin main
+masters_dissertation/
+├── Thesis.ipynb                      # main notebook: preprocessing → model → Ex1–4 → figures → SHAP
+├── sleep_apnea_thesis.code-workspace # VS Code workspace (pairs this repo with the local UCDDB folder)
+│
+├── checkpoints/                      # per-fold weights + loss logs from the 10-fold baseline run
+│   ├── {filtered,subband}_fold<k>.pt
+│   └── {filtered,subband}_fold<k>_loss_log.csv
+│
+├── kaggle_out/                       # everything pulled back from the Kaggle runs
+│   ├── results/                      #   cv_<tag>.csv (12 tags) + oof_<tag>_fold<k>.npz (80 folds)
+│   ├── figs/                         #   <tag>_results.png as emitted by each run
+│   ├── thesis_fig/                   #   Experiment<N>_{filtered,subband}_{results,training}.png
+│   ├── RESULTS_MASTER_v2.csv         #   consolidated table: every experiment × EEG mode
+│   ├── ANALYSIS_pooled.csv           #   pooled AUC/Sen/Spe/F1 + severity @0.5 / @best / CV
+│   ├── ANALYSIS_per_recording.csv    #   AHI bias, MAE, LoA, Pearson, ordinal AUCs
+│   ├── SEVERITY_CALIBRATED.csv       #   severity at 0.5, at best threshold, and leakage-free CV
+│   ├── recording_<tag>.csv           #   per patient: pred_AHI vs official_AHI, severity match
+│   ├── final_results.csv             #   per-fold metrics of the baseline run
+│   ├── final_summary_eff10.csv       #   Ex4 headline numbers per EEG mode
+│   ├── threshold_sweep_filtered_exp21hr.csv   # severity accuracy / AHI MAE vs decision threshold
+│   ├── CHANNEL_IMPORTANCE_filtered_eff10.csv  # SHAP share + permutation AUC drop per resp channel
+│   ├── shap_filtered_eff10_folds.csv          #   per-fold SHAP shares behind the above
+│   ├── perm_filtered_eff10_folds.csv          #   per-fold permutation AUC drops behind the above
+│   ├── X_eeg_filtered_win30.npy      #   cached 30 s EEG feature memmap (~1.2 GB)
+│   └── *.log                         #   raw Kaggle run logs
+│
+├── dataset_fig/                      # dataset-level figures: class / stage distribution, sub-bands
+├── sub_exploration_003/              # single-subject deep dive: ucddb003_explore.ipynb + PNGs
+├── paper/                            # reference literature (PDFs) + extracted notes
+└── .kaggle/                          # Kaggle API token — local only, never committed
 ```
 
-## Integrate with your tools
 
-* [Set up project integrations](https://gitlab.uwe.ac.uk/z2-prapti/masters_dissertation/-/settings/integrations)
+## Outputs
 
-## Collaborate with your team
+| File | Contents |
+|---|---|
+| `results/cv_<tag>.csv` | one row per fold: `acc, sen, spe, f1, auc, n_test, test_subj` |
+| `results/oof_<tag>_fold<k>.npz` | raw out-of-fold predictions: `prob`, `true`, `subj` — the source for all re-analysis |
+| `recording_<tag>.csv` | per patient: `pred_AHI`, `official_AHI`, `pred_sev`, `actual_sev`, `sev_match` |
+| `MASTER_SUMMARY.csv` | all experiments × both EEG modes, mean ± sd |
+#| `SEVERITY_CALIBRATED.csv` | severity at 0.5, at the best threshold, and **leakage-free CV** |
+| `figs/<tag>_results.png` | 6 panels: ROC, confusion, per-fold bars, severity confusion, ordinal ROC, Bland–Altman |
+| `figs/<tag>_training.png` | training curves + Bland–Altman by severity group |
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
 
-## Test and Deploy
+## Results
 
-Use the built-in continuous integration in GitLab.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+| Experiment | Acc | **Sen** | Spe | **AUC** |
+|---|---|---|---|---|
+| Ex1 Replication (EEG + SpO₂) | .775 | .621 | .840 | .840 |
+| Ex2 + airflow | .811 | .664 | .862 | **.841** |
+| Ex3 30 s / 50 % overlap | **.842** | .451 | **.916** | .812 |
+| **Ex4 + resp effort** | .826 | **.707** | .856 | .832 |
+| *Zhang et al., ECG + SpO₂* | *.906* | *.692* | *.962* | *–* |
 
-***
 
-# Editing this README
+## Reference
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Zhang, Y. *et al.* (2025). *Deep Learning for Obstructive Sleep Apnea Detection and Severity
+Assessment: A Multimodal Signals Fusion Multiscale Transformer Model.*
+**Nature and Science of Sleep**, 17:1–15. UCD results: Acc 90.56 / Sen 69.22 / Spec 96.21.
 
-## Suggestions for a good README
+Dataset: St. Vincent's University Hospital / University College Dublin Sleep Apnea Database,
+PhysioNet — <https://physionet.org/content/ucddb/1.0.0/>
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+** AI tools were used to assist with code development and debugging. All generated code was reviewed, modified where necessary, and tested by the author.

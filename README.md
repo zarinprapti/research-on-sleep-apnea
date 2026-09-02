@@ -1,10 +1,9 @@
 # Sleep apnea detection using EEG and respiratory signals: A multimodal signal fusion multiscale transformer model
 
-MSc thesis project — detecting sleep-disordered-breathing events and estimating apnea severity
-from **EEG + respiratory signals** on the UCD Sleep Apnea Database.
+Detecting sleep-disordered-breathing events and estimating apnea severity
+from EEG + respiratory signals on the UCD Sleep Apnea Database.
 
-The work replicates the multimodal multiscale Transformer of Zhang et al. (2025) and asks a
-substitution question: can EEG replace ECG as the physiological input to that architecture?
+The work replicates the multimodal multiscale Transformer of Zhang et al. (2025)
 
 ## Dataset
 
@@ -55,20 +54,12 @@ masters_dissertation/
 │   ├── RESULTS_MASTER_v2.csv         #   consolidated table: every experiment × EEG mode
 │   ├── ANALYSIS_pooled.csv           #   pooled AUC/Sen/Spe/F1 + severity @0.5 / @best / CV
 │   ├── ANALYSIS_per_recording.csv    #   AHI bias, MAE, LoA, Pearson, ordinal AUCs
-│   ├── SEVERITY_CALIBRATED.csv       #   severity at 0.5, at best threshold, and leakage-free CV
+│   ├── SEVERITY_CALIBRATED.csv       #   severity at 0.5, at best threshold
 │   ├── recording_<tag>.csv           #   per patient: pred_AHI vs official_AHI, severity match
-│   ├── final_results.csv             #   per-fold metrics of the baseline run
-│   ├── final_summary_eff10.csv       #   Ex4 headline numbers per EEG mode
-│   ├── threshold_sweep_filtered_exp21hr.csv   # severity accuracy / AHI MAE vs decision threshold
 │   ├── CHANNEL_IMPORTANCE_filtered_eff10.csv  # SHAP share + permutation AUC drop per resp channel
-│   ├── shap_filtered_eff10_folds.csv          #   per-fold SHAP shares behind the above
-│   ├── perm_filtered_eff10_folds.csv          #   per-fold permutation AUC drops behind the above
-│   ├── X_eeg_filtered_win30.npy      #   cached 30 s EEG feature memmap (~1.2 GB)
-│   └── *.log                         #   raw Kaggle run logs
-│
 ├── dataset_fig/                      # dataset-level figures: class / stage distribution, sub-bands
 ├── sub_exploration_003/              # single-subject deep dive: ucddb003_explore.ipynb + PNGs
-├── paper/                            # reference literature (PDFs) + extracted notes
+├── paper/                            # reference literature (PDFs)
 └── .kaggle/                          # Kaggle API token — local only, never committed
 ```
 
@@ -84,18 +75,6 @@ masters_dissertation/
 #| `SEVERITY_CALIBRATED.csv` | severity at 0.5, at the best threshold, and **leakage-free CV** |
 | `figs/<tag>_results.png` | 6 panels: ROC, confusion, per-fold bars, severity confusion, ordinal ROC, Bland–Altman |
 | `figs/<tag>_training.png` | training curves + Bland–Altman by severity group |
-
-
-## Results
-
-
-| Experiment | Acc | **Sen** | Spe | **AUC** |
-|---|---|---|---|---|
-| Ex1 Replication (EEG + SpO₂) | .775 | .621 | .840 | .840 |
-| Ex2 + airflow | .811 | .664 | .862 | **.841** |
-| Ex3 30 s / 50 % overlap | **.842** | .451 | **.916** | .812 |
-| **Ex4 + resp effort** | .826 | **.707** | .856 | .832 |
-| *Zhang et al., ECG + SpO₂* | *.906* | *.692* | *.962* | *–* |
 
 
 ## Reference

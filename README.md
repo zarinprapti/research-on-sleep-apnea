@@ -41,6 +41,7 @@ Every experiment runs in two EEG modes: `filtered` (broadband, 2 ch) and `subban
 ```
 masters_dissertation/
 ├── Thesis.ipynb                      # main notebook
+├──25045289_proposal                  # project proposal
 ├── checkpoints/                      # per-fold weights + loss logs from baseline run
 │   ├── {filtered,subband}_fold<k>.pt
 │   └── {filtered,subband}_fold<k>_loss_log.csv

@@ -40,9 +40,7 @@ Every experiment runs in two EEG modes: `filtered` (broadband, 2 ch) and `subban
 
 ```
 masters_dissertation/
-├── Thesis.ipynb                      # main notebook: preprocessing → model → Ex1–4 → figures → SHAP
-├── sleep_apnea_thesis.code-workspace # VS Code workspace (pairs this repo with the local UCDDB folder)
-│
+├── Thesis.ipynb                      # main notebook
 ├── checkpoints/                      # per-fold weights + loss logs from the 10-fold baseline run
 │   ├── {filtered,subband}_fold<k>.pt
 │   └── {filtered,subband}_fold<k>_loss_log.csv
@@ -50,17 +48,17 @@ masters_dissertation/
 ├── kaggle_out/                       # everything pulled back from the Kaggle runs
 │   ├── results/                      #   cv_<tag>.csv (12 tags) + oof_<tag>_fold<k>.npz (80 folds)
 │   ├── figs/                         #   <tag>_results.png as emitted by each run
-│   ├── thesis_fig/                   #   Experiment<N>_{filtered,subband}_{results,training}.png
+│   ├── thesis_fig/                   #   visuals from 4 experiments
 │   ├── RESULTS_MASTER_v2.csv         #   consolidated table: every experiment × EEG mode
 │   ├── ANALYSIS_pooled.csv           #   pooled AUC/Sen/Spe/F1 + severity @0.5 / @best / CV
 │   ├── ANALYSIS_per_recording.csv    #   AHI bias, MAE, LoA, Pearson, ordinal AUCs
 │   ├── SEVERITY_CALIBRATED.csv       #   severity at 0.5, at best threshold
 │   ├── recording_<tag>.csv           #   per patient: pred_AHI vs official_AHI, severity match
 │   ├── CHANNEL_IMPORTANCE_filtered_eff10.csv  # SHAP share + permutation AUC drop per resp channel
-├── dataset_fig/                      # dataset-level figures: class / stage distribution, sub-bands
-├── sub_exploration_003/              # single-subject deep dive: ucddb003_explore.ipynb + PNGs
+├── dataset_fig/                      # dataset-level figures
+├── sub_exploration_003/              # single-subject deep dive: ucddb003_explore.ipynb 
 ├── paper/                            # reference literature (PDFs)
-└── .kaggle/                          # Kaggle API token — local only, never committed
+└── .kaggle/                          # Kaggle API token
 ```
 
 
@@ -72,7 +70,6 @@ masters_dissertation/
 | `results/oof_<tag>_fold<k>.npz` | raw out-of-fold predictions: `prob`, `true`, `subj` — the source for all re-analysis |
 | `recording_<tag>.csv` | per patient: `pred_AHI`, `official_AHI`, `pred_sev`, `actual_sev`, `sev_match` |
 | `MASTER_SUMMARY.csv` | all experiments × both EEG modes, mean ± sd |
-#| `SEVERITY_CALIBRATED.csv` | severity at 0.5, at the best threshold, and **leakage-free CV** |
 | `figs/<tag>_results.png` | 6 panels: ROC, confusion, per-fold bars, severity confusion, ordinal ROC, Bland–Altman |
 | `figs/<tag>_training.png` | training curves + Bland–Altman by severity group |
 

@@ -28,7 +28,7 @@ are excluded as non-AHI-defining / low-confidence — 3.2 % of annotations.
 | # | Tag | Signals | Cohort | Evaluation |
 |---|---|---|---|---|
 | **Ex1** | `*_rep` | EEG + SpO₂ | 21 | 4:1 leave-out × 5 random repeats (paper's protocol) |
-| **Ex2** | `*_exp21hr` | + high-resolution respiratory branch | 21 | 4:1 leave-out, 5 disjoint blocks |
+| **Ex2** | `*_exp21hr` | + high-resolution respiratory branch | 21 | 4:1 leave-out |
 | **Ex3** | `*_win30` | 30 s window / 50 % overlap / ≥10 s label | 21 | 4:1 leave-out |
 | **Ex4** | `*_eff41` | + effort | 21 | 4:1 leave-out |
 
@@ -41,7 +41,7 @@ Every experiment runs in two EEG modes: `filtered` (broadband, 2 ch) and `subban
 ```
 masters_dissertation/
 ├── Thesis.ipynb                      # main notebook
-├── checkpoints/                      # per-fold weights + loss logs from the 10-fold baseline run
+├── checkpoints/                      # per-fold weights + loss logs from baseline run
 │   ├── {filtered,subband}_fold<k>.pt
 │   └── {filtered,subband}_fold<k>_loss_log.csv
 │

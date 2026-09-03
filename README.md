@@ -76,9 +76,8 @@ masters_dissertation/
 
 ## Reference
 
-Zhang, Y. *et al.* (2025). *Deep Learning for Obstructive Sleep Apnea Detection and Severity
-Assessment: A Multimodal Signals Fusion Multiscale Transformer Model.*
-**Nature and Science of Sleep**, 17:1–15. UCD results: Acc 90.56 / Sen 69.22 / Spec 96.21.
+Zhang, Y. et al. (2025) Deep Learning for Obstructive Sleep Apnea Detection and Severity Assessment: A Multimodal Signals Fusion Multiscale Transformer Model. Nature and Science of Sleep [online]. 17, pp. 1–15. Available from: https://www.dovepress.com/deep-learning-for-obstructive-sleep-apnea-detection-and-severity-asses-peer-reviewed-fulltext-article-NSS [Accessed 27 February 2026].
+
 
 Dataset: St. Vincent's University Hospital / University College Dublin Sleep Apnea Database,
 PhysioNet — <https://physionet.org/content/ucddb/1.0.0/>

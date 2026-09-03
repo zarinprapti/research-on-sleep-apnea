@@ -48,7 +48,6 @@ masters_dissertation/
 │
 ├── kaggle_out/                       # everything pulled back from the Kaggle runs
 │   ├── results/                      #   cv_<tag>.csv (12 tags) + oof_<tag>_fold<k>.npz (80 folds)
-│   ├── figs/                         #   <tag>_results.png as emitted by each run
 │   ├── thesis_fig/                   #   visuals from 4 experiments
 │   ├── RESULTS_MASTER_v2.csv         #   consolidated table: every experiment × EEG mode
 │   ├── ANALYSIS_pooled.csv           #   pooled AUC/Sen/Spe/F1 + severity @0.5 / @best / CV

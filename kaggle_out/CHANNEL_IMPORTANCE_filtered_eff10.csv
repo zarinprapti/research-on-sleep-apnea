@@ -1,5 +1,0 @@
-tag,channel,n_folds,shap_share_mean,shap_share_sd,perm_auc_drop_mean,perm_auc_drop_sd,perm_share,rank_perm
-filtered_eff10,SpO2,10,0.2353,0.0064,0.0158,0.0136,0.0509,4
-filtered_eff10,Airflow,10,0.2615,0.0084,0.063,0.0311,0.2028,3
-filtered_eff10,Ribcage,10,0.2431,0.0054,0.0889,0.0258,0.2862,2
-filtered_eff10,Abdomen,10,0.2602,0.0093,0.1429,0.0454,0.4601,1

@@ -1,3 +1,0 @@
-eeg_mode,acc,sen,spe,f1,auc,pooled_auc,severity_match
-filtered,0.826,0.7072,0.8557,0.6852,0.8315,0.8468,13/21
-subband,0.8099,0.6672,0.8584,0.6565,0.8125,0.8237,9/21

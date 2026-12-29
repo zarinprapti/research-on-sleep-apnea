@@ -1,9 +1,0 @@
-experiment,eeg_mode,window,n_subj,Sev@0.5,best_thr,Sev@best,Sev-CV(honest),AHI_MAE@best,status
-1. Baseline 10-fold,filtered,60s,25,16/25 (64%),0.24,16/25 (64%),15/25 (60%),8.6,done
-1. Baseline 10-fold,subband,60s,25,14/25 (56%),0.15,14/25 (56%),14/25 (56%),8.8,done
-2. Paper 4:1 x5,filtered,60s,21,11/21 (52%),0.19,13/21 (62%),13/21 (62%),7.5,done
-2. Paper 4:1 x5,subband,60s,0,-,-,-,-,-,not run
-3. + Sleep stage,filtered,60s,21,7/21 (33%),0.15,10/21 (48%),8/21 (38%),9.3,done
-3. + Sleep stage,subband,60s,0,-,-,-,-,-,not run
-4. 30 s / 50% overlap,filtered,30s,21,9/21 (43%),0.16,12/21 (57%),11/21 (52%),9.6,done
-4. 30 s / 50% overlap,subband,30s,21,8/21 (38%),0.15,9/21 (43%),9/21 (43%),11.2,done

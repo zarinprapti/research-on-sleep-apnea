@@ -7,3 +7,6 @@ sleep_apnea_thesis.code-workspace
 .kaggle
 presentation.pptx
 *.npz
+*.npy
+*.pt
+paper/
